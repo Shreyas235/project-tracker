@@ -32,7 +32,7 @@ function App() {
   };
 
   return (
-    <div>
+    <div className="app">
       <h1>Project Tracker</h1>
       <ProjectForm onAdd={handleAddProject} />
       {loading && <p>Loading...</p>}

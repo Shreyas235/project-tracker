@@ -1,0 +1,17 @@
+.project-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.project-form input {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+.form-error {
+  color: #b91c1c;
+  margin: 0 0 16px;
+}

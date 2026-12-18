@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./ProjectCard.css";
 
 function ProjectCard({ id, name, status, onDelete, onUpdate }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -12,24 +13,24 @@ function ProjectCard({ id, name, status, onDelete, onUpdate }) {
 
   if (isEditing) {
     return (
-      <div>
+      <div className="card">
         <input value={editName} onChange={(e) => setEditName(e.target.value)} />
         <input
           value={editStatus}
           onChange={(e) => setEditStatus(e.target.value)}
         />
-        <button onClick={handleSave}>Save</button>
-        <button onClick={() => setIsEditing(false)}>Cancel</button>
+        <button className="btn" onClick={handleSave}>Save</button>
+        <button className="btn" onClick={() => setIsEditing(false)}>Cancel</button>
       </div>
     );
   }
 
   return (
-    <div>
+    <div className="card">
       <h3>{name}</h3>
       <p>Status: {status}</p>
-      <button onClick={() => setIsEditing(true)}>Edit</button>
-      <button onClick={() => onDelete(id)}>Delete</button>
+      <button className="btn" onClick={() => setIsEditing(true)}>Edit</button>
+      <button className="btn danger" onClick={() => onDelete(id)}>Delete</button>
     </div>
   );
 }
