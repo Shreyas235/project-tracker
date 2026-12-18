@@ -9,10 +9,22 @@ import ProjectFrom from "./components/ProjectForm";
 
 function App() {
   const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   useEffect(() => {
     fetch("http://localhost:5000/api/projects")
-      .then((res) => res.json())
-      .then((data) => setProjects(data));
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to load projects");
+        return res.json();
+      })
+      .then((data) => {
+        setProjects(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
   }, []);
 
   const handleAddProject = (newProject) => {
@@ -45,6 +57,8 @@ function App() {
     <div>
       <h1>Project Tracker</h1>
       <ProjectFrom onAdd={handleAddProject} />
+      {loading && <p>Loading...</p>}
+      {error && <p>Something went wrong: {error}</p>}
       {projects.map((project) => (
         <ProjectCard
           key={project.id}
