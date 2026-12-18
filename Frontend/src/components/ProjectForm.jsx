@@ -1,23 +1,18 @@
 import { useState } from "react";
+import { createProject } from "../api/projects";
 
-function ProjectFrom({onAdd}) {
+function ProjectFrom({ onAdd }) {
     const [name, setName] = useState("");
     const [status, setStatus] = useState("");
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        fetch("http://localhost:5000/api/projects", {
-            method: "post",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name, status }),
-        })
-            .then((res) => res.json())
-            .then((newProject) => {
-                onAdd(newProject);
-                setName("");
-                setStatus("")
-            })
-    }
+        createProject({ name, status }).then((newProject) => {
+            onAdd(newProject);
+            setName("");
+            setStatus("");
+        });
+    };
 
     return (
         <form onSubmit={handleSubmit}>
