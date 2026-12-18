@@ -1,49 +1,64 @@
-const {readProjects, writeProjects} = require("../data/projects");
+const pool = require("../config/db");
 
-const getProjects = (req, res) => {
-    res.json(readProjects());
-};
-
-const addProjects = (req, res) => {
-    const projects = readProjects()
-    const newProject = {
-        id: Date.now(),
-        name: req.body.name,
-        status: req.body.status,
-    };
-    projects.push(newProject);
-    writeProjects(projects)
-    res.status(201).json(newProject);
-}
-
-const deleteProjects = (req, res) => {
-    const id = Number(req.params.id)
-    const projects = readProjects()
-    const index = projects.findIndex((p) => p.id === id)
-
-    if (index === -1) {
-        return res.status(404).json({ message: "Project not found" })
+const getProjects = async (req, res) => {
+    try {
+        const [rows] = await pool.query("SELECT * FROM projects");
+        res.json(rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Database error" });
     }
-
-    projects.splice(index, 1)
-    writeProjects(projects)
-    res.json({ message: "Deleted" })
-}
-
-const updateProject = (req, res) => {
-  const id = Number(req.params.id);
-  const projects = readProjects();
-  const project = projects.find((p) => p.id === id);
-
-  if (!project) {
-    return res.status(404).json({ message: "Project not found" });
-  }
-
-  if (req.body.name) project.name = req.body.name;
-  if (req.body.status) project.status = req.body.status;
-
-  writeProjects(projects);
-  res.json(project);
 };
 
-module.exports = { getProjects, addProjects, deleteProjects, updateProject };
+const addProject = async (req, res) => {
+    try {
+        const { name, status } = req.body;
+        const [result] = await pool.query(
+            "INSERT INTO projects (name, status) VALUES (?, ?)",
+            [name, status]
+        );
+        res.status(201).json({ id: result.insertId, name, status });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Database error" });
+    }
+};
+
+const deleteProject = async (req, res) => {
+    try {
+        const [result] = await pool.query(
+            "DELETE FROM projects WHERE id = ?",
+            [req.params.id]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: "Project not found" });
+        }
+
+        res.json({ message: "Deleted" });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Database error" });
+    }
+};
+
+const updateProject = async (req, res) => {
+    try {
+        const { name, status } = req.body;
+        const [result] = await pool.query(
+            "UPDATE projects SET name = ?, status = ? WHERE id = ?",
+            [name, status, req.params.id]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: "Project not found" });
+        }
+
+        res.json({ id: Number(req.params.id), name, status });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Database error" });
+    }
+};
+
+module.exports = { getProjects, addProject, deleteProject, updateProject };
